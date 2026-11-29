@@ -14,50 +14,54 @@ html,body{margin:0!important;padding:0!important;background:#1e293b!important;fo
   .mainDeck{grid-template-columns:1fr!important}
   .seqCol{display:none!important}
   .starCol{display:flex!important;padding:5px;gap:4px}
-  .cvHint{top:3px;left:3px;right:3px;font-size:8px}
-  .cvHint span{padding:2px 5px;border-radius:4px;line-height:1.1}
+  .cvHint{display:none!important}
   .cvBot{bottom:3px;left:3px;right:3px;gap:3px}
   .cvBot .tbtn,.smallActB{padding:2px 5px!important;font-size:8px!important;border-radius:4px;line-height:1.1}
-  .triPadBox{padding:4px;grid-template-columns:76px 1fr;gap:5px;height:72px;box-sizing:border-box}
-  #triPad{width:74px;height:62px}
+  .triPadBox{padding:4px;grid-template-columns:76px 1fr;gap:5px;height:70px;box-sizing:border-box;flex-shrink:0}
+  #triPad{width:74px;height:60px}
   .soundInfo{gap:1.5px;font-size:8.5px}
   #curSwatch{width:11px!important;height:11px!important}
   #curToneTitle{font-size:8.5px!important}
   #curRoleTxt,#curBaryTxt{font-size:7.5px!important}
-  .sSlot{height:18px;font-size:8px}
+  #slotBoxWrap{flex-shrink:0}
+  #slotBoxWrap > div:first-child{font-size:7.5px!important;margin-bottom:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slotGrid{padding:3px;gap:2px}
+  .sSlot{height:17px;font-size:7.5px}
 }
 @media(orientation:landscape) and (pointer:coarse) and (max-width:960px){
-  #gameRoot{inset:2px!important;padding:3px!important;gap:3px!important;border-radius:8px!important}
-  .topBar,.seqHeader{padding:2px 4px!important;gap:3px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;min-height:21px!important;flex-shrink:0!important}
-  .brandTitle{font-size:9px!important;white-space:nowrap}
-  .tbtn{padding:1.5px 4px!important;font-size:8px!important;white-space:nowrap;flex-shrink:0;border-radius:4px}
-  .bpmLed{padding:1px 4px!important;font-size:8.5px!important}
-  .bpmInp,.seqHeader input,.seqHeader select{font-size:9.5px!important;padding:1px 2px!important;height:17px!important}
-  .seqHeader label{font-size:8px!important}
-  #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:182px 1fr!important;gap:4px!important}
-  #gameRoot:not(.handpan-mode) .starCol{display:flex!important;padding:3px!important;gap:3px!important;border-radius:7px!important}
-  #gameRoot:not(.handpan-mode) .cvWrap{min-height:58px!important}
-  .cvHint{top:2px;left:2px;right:2px;font-size:6.5px}
-  .cvHint span{padding:1px 3px}
+  #gameRoot{inset:2px!important;padding:2px!important;gap:2px!important;border-radius:7px!important}
+  .topBar{padding:2px 4px!important;gap:2px!important;flex-wrap:wrap!important;max-height:42px!important;overflow:hidden!important;flex-shrink:0!important}
+  .seqHeader{padding:1.5px 4px!important;gap:2px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;height:21px!important;min-height:21px!important;flex-shrink:0!important}
+  .brandTitle{font-size:8.5px!important;white-space:nowrap}
+  .tbtn{padding:1.5px 4px!important;font-size:7.5px!important;white-space:nowrap;flex-shrink:0;border-radius:4px;line-height:1.1}
+  .bpmLed{padding:1px 3px!important;font-size:8px!important}
+  .bpmInp,.seqHeader input,.seqHeader select{font-size:9px!important;padding:0 2px!important;height:15px!important;width:36px!important}
+  .seqHeader label{font-size:7.5px!important}
+  #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:175px 1fr!important;gap:3px!important;min-height:0!important}
+  #gameRoot:not(.handpan-mode) .starCol{display:flex!important;padding:3px!important;gap:3px!important;border-radius:6px!important}
+  #gameRoot:not(.handpan-mode) .cvWrap{min-height:40px!important;flex:1!important}
+  .cvHint{display:none!important}
   .cvBot{bottom:2px;left:2px;right:2px}
-  .cvBot .tbtn,.smallActB{padding:1px 3.5px!important;font-size:6.5px!important}
-  .triPadBox{padding:2px!important;grid-template-columns:50px 1fr!important;gap:3px!important;border-radius:6px!important;height:48px!important;box-sizing:border-box}
-  #triPad{width:48px;height:42px}
-  .soundInfo{gap:1px;font-size:7px}
-  #curSwatch{width:9px!important;height:9px!important}
-  #curToneTitle{font-size:7.5px!important}
-  #curRoleTxt,#curBaryTxt{font-size:6.5px!important}
+  .cvBot .tbtn,.smallActB{padding:1px 3px!important;font-size:6.5px!important}
+  .triPadBox{padding:2px!important;grid-template-columns:46px 1fr!important;gap:3px!important;border-radius:5px!important;height:46px!important;box-sizing:border-box;flex-shrink:0}
+  #triPad{width:44px;height:40px}
+  .soundInfo{gap:1px;font-size:6.5px}
+  #curSwatch{width:8px!important;height:8px!important}
+  #curToneTitle{font-size:7px!important}
+  #curRoleTxt,#curBaryTxt{font-size:6px!important}
   #slotBoxWrap{display:none!important}
-  #gameRoot:not(.handpan-mode) .seqCol{display:flex!important;padding:3px!important;gap:3px!important;border-radius:7px!important}
-  .seqRow{height:20px!important}
-  .tHead{width:134px!important;padding:0 3px!important;gap:2px!important}
-  .trackHeadStub{width:134px!important;font-size:7.5px!important;padding:2px 4px!important}
-  .tNum{font-size:7px!important;width:11px!important}
-  .tSwatch{font-size:7px!important;height:14px!important;padding:0 3px!important}
-  .miniB{padding:0 2.5px!important;font-size:7px!important}
-  .padCell{width:22px!important;height:14px!important;border-radius:2.5px!important}
-  .padCell.tieNext{width:25px!important}
-  .rCell{width:22px!important;font-size:7.5px!important}
+  #gameRoot:not(.handpan-mode) .seqCol{display:flex!important;padding:2px!important;gap:2px!important;border-radius:6px!important;min-width:0!important}
+  #seqScroll{overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important}
+  .seqRuler,.seqRow{min-width:0!important;width:100%!important}
+  .seqRow{height:18px!important}
+  .tHead,.trackHeadStub{width:104px!important;min-width:104px!important;max-width:104px!important;padding:0 2px!important;gap:1.5px!important;font-size:7px!important}
+  .tNum{font-size:6.5px!important;width:10px!important}
+  .tSwatch{font-size:6.5px!important;height:13px!important;padding:0 2px!important}
+  .miniB{padding:0 2px!important;font-size:6.5px!important}
+  .stepRulerCells,.stepCells{flex:1!important;min-width:0!important;gap:1.5px!important;padding:0 2px!important}
+  .padCell{flex:1!important;min-width:0!important;width:auto!important;height:13px!important;border-radius:2px!important}
+  .padCell.tieNext{margin-right:-1.5px!important;width:auto!important}
+  .rCell{flex:1!important;min-width:0!important;width:auto!important;font-size:6.5px!important}
   #gameRoot.handpan-mode .mainDeck{grid-template-columns:1fr!important}
   #gameRoot.handpan-mode .starCol{display:flex!important;padding:0!important;border:none!important}
   #gameRoot.handpan-mode .cvWrap{border-radius:6px!important}
