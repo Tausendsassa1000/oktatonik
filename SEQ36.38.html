@@ -84,17 +84,9 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
 </style>
 </head>
 <body>
-<div id="s36HoststarCard" style="max-width:680px;margin:18px auto;padding:20px 22px;background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid #38bdf8;border-radius:16px;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.3)">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-    <span style="font-weight:800;font-size:18px;color:#38bdf8">✦ Protagonistar Oktatonik S-36</span>
-    <span style="font-size:11.5px;background:#0284c7;color:#fff;padding:3px 10px;border-radius:999px;font-weight:700">KA-2 Musik-Edition</span>
-  </div>
-  <p style="margin:0 0 14px 0;font-size:13.5px;color:#cbd5e1;line-height:1.5">3D-Klangkörper mit 1.944 Facetten, beidhändigem Handpan-Modus &amp; 36-Spur-Sequenzer inklusive GarageBand-MIDI- &amp; WAV-Export.</p>
-  <button id="s36LaunchCardB" type="button" style="background:#0284c7;color:#fff;border:1.5px solid #38bdf8;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer">▶ Oktatonik S-36 öffnen</button>
-</div>
-<div id="gameRoot" style="display:none">
+<div id="gameRoot">
   <div class="topBar">
-    <button id="s36ExitB" type="button" class="tbtn">⌂ Übersicht</button>
+    <a href="https://protagonistar.ch" class="tbtn" style="text-decoration:none">⌂ Protagonistar</a>
     <span class="brandTitle">✦ OKTATONIK S-36</span>
     <button id="handpanToggleB" class="tbtn on">◎ Handpan-Modus</button>
     <div id="hpBar">
@@ -249,25 +241,8 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
 </div>
 <script>
 const gRoot=document.getElementById('gameRoot'),innerModal=document.getElementById('innerModal'),ov=document.getElementById('ov');
-ov.classList.remove('open');
-function openS36App(){
-  Array.of(gRoot,innerModal,ov).forEach(el=>{if(el)document.body.appendChild(el);});
-  document.body.classList.add('hs-fs');
-  gRoot.style.display='flex';
-  ov.classList.add('open');
-  starDirty=true;
-}
-function closeS36App(){
-  if(typeof togglePlay==='function')togglePlay(false);
-  document.body.classList.remove('hs-fs');
-  gRoot.style.display='none';
-  innerModal.classList.remove('open');
-  ov.classList.remove('open');
-}
-const launchCardB=document.getElementById('s36LaunchCardB');
-if(launchCardB)launchCardB.onclick=openS36App;
-const exitAppB=document.getElementById('s36ExitB');
-if(exitAppB)exitAppB.onclick=closeS36App;
+Array.of(gRoot,innerModal,ov).forEach(el=>{if(el)document.body.appendChild(el);});
+document.body.classList.add('hs-fs');
 
 const V=(x,y,z)=>({x,y,z}),Q=(x,y,z,w)=>({x,y,z,w});
 const qN=q=>{const l=Math.hypot(q.x,q.y,q.z,q.w)||1;return Q(q.x/l,q.y/l,q.z/l,q.w/l)};
