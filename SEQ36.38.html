@@ -7,20 +7,39 @@
 <style>
 html,body{margin:0!important;padding:0!important;background:#1e293b!important;font-family:system-ui,-apple-system,sans-serif!important;color:#f8fafc;user-select:none;-webkit-user-select:none;width:100%!important;height:100%!important;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media(max-width:600px) and (orientation:portrait){
-  #gameRoot{inset:4px;padding:6px;gap:5px}
+  #gameRoot{inset:3px;padding:5px;gap:4px}
+  #gameRoot:not(.handpan-mode) .topBar{display:none!important}
+  #gameRoot.handpan-mode .topBar{padding:3px 5px;gap:4px;flex-wrap:nowrap;overflow-x:auto}
+  #gameRoot.handpan-mode .topBar > *:not(#handpanToggleB):not(#hpBar){display:none!important}
   .mainDeck{grid-template-columns:1fr!important}
   .seqCol{display:none!important}
-  .starCol{display:flex!important}
+  .starCol{display:flex!important;padding:5px;gap:4px}
+  .triPadBox{padding:4px;grid-template-columns:86px 1fr;gap:6px}
+  #triPad{width:84px;height:74px}
+  .sSlot{height:20px;font-size:8.5px}
 }
 @media(max-height:500px) and (orientation:landscape){
-  #gameRoot{inset:3px;padding:5px;gap:4px;border-radius:10px}
-  .topBar,.seqHeader{padding:3px 6px;gap:4px}
-  .tbtn{padding:3px 6px;font-size:10.5px}
+  #gameRoot{inset:2px;padding:3px;gap:3px;border-radius:8px}
+  .topBar,.seqHeader{padding:2px 5px;gap:3px;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;min-height:24px;flex-shrink:0}
+  .brandTitle{font-size:10px;white-space:nowrap}
+  .tbtn{padding:2px 5px;font-size:9.5px;white-space:nowrap;flex-shrink:0}
+  .bpmLed{padding:1px 5px;font-size:10px}
+  .bpmInp,.seqHeader input,.seqHeader select{font-size:11px!important;padding:1px 3px}
+  .seqHeader label{font-size:9px}
+  .seqCol{padding:3px;gap:3px}
+  .seqRow{height:23px}
+  .tHead{width:176px}
+  .trackHeadStub{width:176px;font-size:9px}
+  .tSwatch{font-size:8.5px;height:16px}
+  .padCell{width:28px;height:17px}
+  .padCell.tieNext{width:31px}
+  .rCell{width:28px;font-size:9px}
   #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:1fr!important}
   #gameRoot:not(.handpan-mode) .starCol{display:none!important}
   #gameRoot:not(.handpan-mode) .seqCol{display:flex!important}
   #gameRoot.handpan-mode .mainDeck{grid-template-columns:1fr!important}
-  #gameRoot.handpan-mode .starCol{display:flex!important;padding:2px}
+  #gameRoot.handpan-mode .starCol{display:flex!important;padding:0;border:none}
+  #gameRoot.handpan-mode .cvWrap{border-radius:6px}
 }
 body.hs-fs > *:not(#gameRoot):not(#ov):not(#innerModal){display:none!important}
 #gameRoot{position:fixed;inset:8px;z-index:999990;background:#1e293b;border:2px solid #8b6b4a;border-radius:16px;padding:9px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;overflow:hidden;-webkit-touch-callout:none}
@@ -60,7 +79,7 @@ body.hs-fs > *:not(#gameRoot):not(#ov):not(#innerModal){display:none!important}
 .bpmInp{width:58px;background:#0f172a;color:#a3e635;border:1px solid #475569;border-radius:5px;padding:2px 4px;font-size:16px;font-weight:700;text-align:center}
 select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:3px 5px;font-size:16px;font-weight:600}
 .seqBody{flex:1;min-height:0;display:flex;flex-direction:column;background:#1c1917;border:1px solid #78716c;border-radius:9px;overflow:hidden}
-.seqScroll{flex:1;overflow-y:auto;overflow-x:auto;display:flex;flex-direction:column}
+.seqScroll{flex:1;overflow-y:auto;overflow-x:auto;display:flex;flex-direction:column;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .seqRuler{display:flex;position:sticky;top:0;z-index:5;background:#0f172a;border-bottom:1px solid #475569;min-width:max-content}
 .trackHeadStub{width:214px;flex-shrink:0;padding:4px 7px;font-size:10px;font-weight:700;color:#94a3b8;border-right:1px solid #475569;position:sticky;left:0;z-index:6;background:#0f172a;display:flex;align-items:center;justify-content:space-between}
 .stepRulerCells{display:flex;gap:3px;padding:4px 6px}
@@ -92,7 +111,7 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
 .padCell.playHead{box-shadow:0 0 0 2px #fff,0 0 9px #fff;z-index:2}
 #innerModal,#ov{position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.82);display:none;align-items:center;justify-content:center;padding:14px}
 #innerModal.open,#ov.open{display:flex}
-.modalCard{background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;max-width:520px;width:100%;padding:15px;color:#f8fafc;display:flex;flex-direction:column;gap:9px}
+.modalCard{background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto;padding:13px;color:#f8fafc;display:flex;flex-direction:column;gap:8px}
 .axRow{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .axTop{display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
 .axEnds{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}
@@ -349,8 +368,15 @@ function ensureAudio(){
     delayNode.connect(delayFb);delayFb.connect(delayNode);
     delayNode.connect(delayWet);delayWet.connect(masterOut);
   }
-  if(ac.state==='suspended')ac.resume();
+  if(ac.state!=='running')ac.resume();
   return true;
+}
+function unlockIosAudio(){
+  if(!ensureAudio())return;
+  try{
+    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();
+    s.buffer=b;s.connect(ac.destination);s.start(0);
+  }catch(err){}
 }
 
 const poleGainTrim=Array.of(1,0.88,0.90,1.05,1.25,0.98,1.05,1.12,0.90);
@@ -673,7 +699,9 @@ if(hpRecB)hpRecB.onclick=()=>setRecArmedState(!recArmed);
 starCv.oncontextmenu=e=>{e.preventDefault();if(!handpanMode)openInnerModal();};
 starCv.onpointerdown=e=>{
   if(e.button===2&&!handpanMode){openInnerModal();return;}
+  ensureAudio();
   const r=starCv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  if(!visibleTris.length){starDirty=true;drawStar();}
   const hit=findTriAt(px,py);
   if(handpanMode){
     starCv.setPointerCapture(e.pointerId);
@@ -1232,6 +1260,7 @@ document.getElementById('testHitB').onclick=()=>triggerSynth(curSound,0,0.38,slo
 document.getElementById('helpOpenB').onclick=()=>ov.classList.add('open');
 document.getElementById('goB').onclick=()=>{
   ov.classList.remove('open');
+  unlockIosAudio();
   if(ensureAudio())slots.forEach(s=>getOrBakeBuffer(s,0.24,s.fade));
   syncSongDurationDisplay();
 };
