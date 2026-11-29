@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Protagonistar Oktatonik S-36</title>
 <style>
-html,body{margin:0!important;padding:0!important;background:#1e293b!important;font-family:system-ui,-apple-system,sans-serif!important;color:#f8fafc;user-select:none;-webkit-user-select:none;width:100%!important;height:100%!important;overflow:hidden}
+html,body{margin:0!important;padding:0!important;background:#1e293b!important;font-family:system-ui,-apple-system,sans-serif!important;color:#f8fafc;user-select:none;-webkit-user-select:none;width:100%!important;height:100%!important;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:1000005;background:#0f172a;color:#f8fafc;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+@media(max-width:600px) and (orientation:portrait){#rotateNotice{display:flex!important}}
+@media(max-height:500px){
+  #gameRoot{inset:3px;padding:5px;gap:4px;border-radius:10px}
+  .topBar,.seqHeader{padding:3px 6px;gap:4px}
+  .tbtn{padding:3px 6px;font-size:10.5px}
+  .mainDeck{grid-template-columns:235px 1fr;gap:5px}
+  .triPadBox{padding:4px;grid-template-columns:82px 1fr;gap:5px}
+  #triPad{width:80px;height:70px}
+  .sSlot{height:17px;font-size:8px}
+}
 body.hs-fs > *:not(#gameRoot):not(#ov):not(#innerModal){display:none!important}
 #gameRoot{position:fixed;inset:8px;z-index:999990;background:#1e293b;border:2px solid #8b6b4a;border-radius:16px;padding:9px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;overflow:hidden;-webkit-touch-callout:none}
 .topBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:6px 9px}
@@ -97,14 +108,12 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
     </div>
     <button id="innerOpenB" class="tbtn">◈ Inneres (4 Achsen)</button>
     <button id="masterTogB" class="tbtn">🎚 Master</button>
-    <button id="hideEmptyB" class="tbtn">👁 Leere aus</button>
     <button id="expertModeB" class="tbtn" title="Alle 36 Spuren auf neutrale Basis Level 1–4 setzen">✦ Experten-Modus</button>
     <button id="presetBeatB" class="tbtn">♪ Demo nach Bartók</button>
     <button id="saveDemoB" class="tbtn techOnly">💾 Demo-Code</button>
     <button id="saveInitSetupB" class="tbtn techOnly">⚙ Start-Setup</button>
     <button id="expMidiB" class="tbtn on">⇩ GarageBand MIDI</button>
     <button id="expWavB" class="tbtn">⇩ WAV Audio</button>
-    <button id="clearAllB" class="tbtn warn">↺ Leeren</button>
     <button id="helpOpenB" class="tbtn" style="margin-left:auto">? Info</button>
   </div>
 
@@ -168,7 +177,9 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
           <button id="copyBarB" class="tbtn" title="Takt 1 der aktiven Spur kopieren">📋 Kopieren</button>
           <button id="pasteBarB" class="tbtn" title="In aktuellen Takt einfügen">📥 Einfügen</button>
           <button id="stretchBarB" class="tbtn on" title="Takt 1 über gesamte Songlänge wiederholen">⇄ Auf Länge</button>
+          <button id="hideEmptyB" class="tbtn" title="Leere Spuren ausblenden">👁 Leere aus</button>
           <button id="clearTrackB" class="tbtn warn" title="Alle Steps der aktiven Spur löschen">🗑 Spur</button>
+          <button id="clearAllB" class="tbtn warn" title="Alle nicht gesperrten Spuren leeren">↺ Alle leeren</button>
           <button id="undoB" class="tbtn" title="Letzten Schritt rückgängig machen">↩ Undo</button>
         </div>
       </div>
@@ -228,6 +239,11 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
   </div>
 </div>
 
+<div id="rotateNotice">
+  <div style="font-size:38px">📱↻</div>
+  <b style="font-size:18px;color:#38bdf8">Bitte Gerät ins Querformat drehen</b>
+  <span style="font-size:13px;color:#cbd5e1;max-width:300px">Protagonistar Oktatonik S-36 ist für das Querformat (iPad, Tablet &amp; iPhone Landscape) optimiert.</span>
+</div>
 <div id="ov" class="open">
   <div class="modalCard">
     <h2 style="margin:0;color:#38bdf8;font-size:17px">Protagonistar Oktatonik S-36</h2>
@@ -660,22 +676,16 @@ starCv.onpointerdown=e=>{
   const r=starCv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   const hit=findTriAt(px,py);
   if(handpanMode){
-    const isMouse=(e.pointerType==='mouse');
     starCv.setPointerCapture(e.pointerId);
     const hpRecSlot=(curSlotIdx>=32)?curSlotIdx:32;
     if(curSlotIdx!==hpRecSlot)selectTrackFast(hpRecSlot);
-    const hpSndObj=hit?Object.assign({},slots.at(hpRecSlot),{sp:hit.sp,fl:18,oct:0,cmy:hit.cmy,nm:hit.nm}):slots.at(hpRecSlot);
-    if(isMouse){
-      if(hit){selTriId=hit.id;starDirty=true;startHandpanVoice(e.pointerId,hit.sp,px,py);startRecHold(e.pointerId,hpRecSlot,hpSndObj,true);}
-      return;
-    }
-    const isLeftSide=(px<r.width*0.5),wantsPlay=(leftHandPlays?isLeftSide:!isLeftSide);
-    if(hit&&(wantsPlay||rotPointerId>=0)){
-      selTriId=hit.id;starDirty=true;startHandpanVoice(e.pointerId,hit.sp,px,py);startRecHold(e.pointerId,hpRecSlot,hpSndObj,true);
+    if(hit){
+      const hpSndObj=Object.assign({},slots.at(hpRecSlot),{sp:hit.sp,fl:18,oct:0,cmy:hit.cmy,nm:hit.nm});
+      selTriId=hit.id;starDirty=true;
+      startHandpanVoice(e.pointerId,hit.sp,px,py);
+      startRecHold(e.pointerId,hpRecSlot,hpSndObj,true);
     }else if(rotPointerId<0){
       rotPointerId=e.pointerId;lx=e.clientX;ly=e.clientY;
-    }else if(hit){
-      selTriId=hit.id;starDirty=true;startHandpanVoice(e.pointerId,hit.sp,px,py);startRecHold(e.pointerId,hpRecSlot,hpSndObj,true);
     }
     return;
   }
@@ -1365,6 +1375,14 @@ window.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('resize',()=>{starDirty=true;});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+let lastTouchEndTime=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouchEndTime<=320)e.preventDefault();
+  lastTouchEndTime=now;
+},{passive:false});
 window.addEventListener('keyup',e=>{
   const ki=resolveKeyInfo(e.key);
   if(ki){
