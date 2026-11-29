@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Protagonistar Oktatonik S-36</title>
 <style>
-html,body{margin:0!important;padding:0!important;background:#1e293b!important;font-family:system-ui,-apple-system,sans-serif!important;color:#f8fafc;user-select:none;-webkit-user-select:none;width:100%!important;height:100%!important;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{margin:0!important;padding:0!important;background:#1e293b!important;font-family:system-ui,-apple-system,sans-serif!important;color:#f8fafc;user-select:none;-webkit-user-select:none;width:100%!important;height:100%!important;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media(max-width:600px) and (orientation:portrait){
   #gameRoot{inset:3px;padding:5px;gap:4px}
   #gameRoot:not(.handpan-mode) .topBar{display:none!important}
@@ -14,29 +14,48 @@ html,body{margin:0!important;padding:0!important;background:#1e293b!important;fo
   .mainDeck{grid-template-columns:1fr!important}
   .seqCol{display:none!important}
   .starCol{display:flex!important;padding:5px;gap:4px}
-  .triPadBox{padding:4px;grid-template-columns:86px 1fr;gap:6px}
-  #triPad{width:84px;height:74px}
-  .sSlot{height:20px;font-size:8.5px}
+  .cvHint{top:3px;left:3px;right:3px;font-size:7.5px}
+  .cvHint span{padding:1px 4px;border-radius:3px}
+  .cvBot{bottom:3px;left:3px;right:3px;gap:3px}
+  .cvBot .tbtn,.soundInfo .tbtn{padding:1px 4px;font-size:7.5px;border-radius:4px}
+  .triPadBox{padding:4px;grid-template-columns:80px 1fr;gap:5px}
+  #triPad{width:78px;height:68px}
+  .soundInfo{gap:2px;font-size:9px}
+  #curToneTitle{font-size:9.5px!important}
+  #curRoleTxt,#curBaryTxt{font-size:8px!important}
+  .sSlot{height:19px;font-size:8px}
 }
 @media(max-height:500px) and (orientation:landscape){
   #gameRoot{inset:2px;padding:3px;gap:3px;border-radius:8px}
-  .topBar,.seqHeader{padding:2px 5px;gap:3px;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;min-height:24px;flex-shrink:0}
-  .brandTitle{font-size:10px;white-space:nowrap}
-  .tbtn{padding:2px 5px;font-size:9.5px;white-space:nowrap;flex-shrink:0}
-  .bpmLed{padding:1px 5px;font-size:10px}
-  .bpmInp,.seqHeader input,.seqHeader select{font-size:11px!important;padding:1px 3px}
-  .seqHeader label{font-size:9px}
-  .seqCol{padding:3px;gap:3px}
-  .seqRow{height:23px}
-  .tHead{width:176px}
-  .trackHeadStub{width:176px;font-size:9px}
-  .tSwatch{font-size:8.5px;height:16px}
-  .padCell{width:28px;height:17px}
-  .padCell.tieNext{width:31px}
-  .rCell{width:28px;font-size:9px}
-  #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:1fr!important}
-  #gameRoot:not(.handpan-mode) .starCol{display:none!important}
-  #gameRoot:not(.handpan-mode) .seqCol{display:flex!important}
+  .topBar,.seqHeader{padding:2px 4px;gap:3px;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;min-height:21px;flex-shrink:0}
+  .brandTitle{font-size:9px;white-space:nowrap}
+  .tbtn{padding:1.5px 4px;font-size:8px;white-space:nowrap;flex-shrink:0;border-radius:4px}
+  .bpmLed{padding:1px 4px;font-size:8.5px}
+  .bpmInp,.seqHeader input,.seqHeader select{font-size:9.5px!important;padding:1px 2px}
+  .seqHeader label{font-size:8px}
+  #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:190px 1fr!important;gap:4px}
+  #gameRoot:not(.handpan-mode) .starCol{display:flex!important;padding:3px;gap:3px;border-radius:7px}
+  #gameRoot:not(.handpan-mode) .cvWrap{min-height:60px}
+  .cvHint{top:2px;left:2px;right:2px;font-size:6.5px}
+  .cvHint span{padding:1px 3px}
+  .cvBot{bottom:2px;left:2px;right:2px}
+  .cvBot .tbtn,.soundInfo .tbtn{padding:1px 3px;font-size:6.5px}
+  .triPadBox{padding:2px;grid-template-columns:52px 1fr;gap:3px;border-radius:6px}
+  #triPad{width:50px;height:44px}
+  .soundInfo{gap:1px;font-size:7px}
+  #curToneTitle{font-size:7.5px!important}
+  #curRoleTxt,#curBaryTxt{font-size:6.5px!important}
+  #slotBoxWrap{display:none!important}
+  #gameRoot:not(.handpan-mode) .seqCol{display:flex!important;padding:3px;gap:3px;border-radius:7px}
+  .seqRow{height:20px}
+  .tHead{width:136px;padding:0 3px;gap:2px}
+  .trackHeadStub{width:136px;font-size:7.5px;padding:2px 4px}
+  .tNum{font-size:7px;width:11px}
+  .tSwatch{font-size:7px;height:14px;padding:0 3px}
+  .miniB{padding:0 2.5px;font-size:7px}
+  .padCell{width:22px;height:14px;border-radius:2.5px}
+  .padCell.tieNext{width:25px}
+  .rCell{width:22px;font-size:7.5px}
   #gameRoot.handpan-mode .mainDeck{grid-template-columns:1fr!important}
   #gameRoot.handpan-mode .starCol{display:flex!important;padding:0;border:none}
   #gameRoot.handpan-mode .cvWrap{border-radius:6px}
