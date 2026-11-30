@@ -39,8 +39,8 @@ html,body{margin:0!important;padding:0!important;background:#1e293b!important;fo
   .brandTitle{font-size:8.5px!important;white-space:nowrap}
   .tbtn{padding:1.5px 4px!important;font-size:7.5px!important;white-space:nowrap;flex-shrink:0;border-radius:4px;line-height:1.1}
   .bpmLed{padding:1px 3px!important;font-size:8px!important}
-  .bpmInp,.seqHeader input,.seqHeader select{font-size:9px!important;padding:0 2px!important;height:15px!important;width:36px!important}
-  .seqHeader label{font-size:7.5px!important}
+  .bpmInp,.seqHeader input,.seqHeader select{font-size:9px!important;padding:0 2px!important;height:15px!important;width:34px!important}
+  .seqHeader label{display:none!important}
   #gameRoot:not(.handpan-mode) .mainDeck{grid-template-columns:175px 1fr!important;gap:3px!important;min-height:0!important}
   #gameRoot:not(.handpan-mode) .starCol{display:flex!important;padding:3px!important;gap:4px!important;border-radius:6px!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
   #gameRoot:not(.handpan-mode) .cvWrap{min-height:155px!important;height:155px!important;flex:0 0 155px!important}
@@ -293,6 +293,7 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
 <div id="ov" class="open">
   <div class="modalCard">
     <h2 style="margin:0;color:#38bdf8;font-size:17px">Protagonistar Oktatonik S-36</h2>
+    <p style="margin:0;font-size:12.5px;line-height:1.45;color:#fde047"><b>Schnellstart:</b> Starte direkt mit dem vorgeladenen Demo (<b>▶ PLAY</b>) oder leere die Spuren (<b>↺ Alle leeren</b>) für ein eigenes Projekt.</p>
     <p style="margin:0;font-size:12.5px;line-height:1.45"><b>Oktatonik-Aufbau (36 Spuren):</b> Je 4 Spuren gehören zu einem der 8 Pole: <b>Level 1</b> (reiner Ton) · <b>Level 2</b> (tief, höhenreduziert) · <b>Level 3</b> (knackig mit Hall) · <b>Level 4</b> (hell, weich eingeblendet). Spuren 33–36 sind freie Solo-Spuren.</p>
     <p style="margin:0;font-size:12.5px;line-height:1.45"><b>Spur-Schutz (🔒):</b> Sperrt fertige Sounds &amp; Steps vor versehentlicher Änderung. <b>Leertaste</b> startet/stoppt den Song.</p>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1285,9 +1286,15 @@ document.getElementById('expertModeB').onclick=e=>{
 };
 document.getElementById('testHitB').onclick=()=>triggerSynth(curSound,0,0.38,slots.at(curSlotIdx).fade);
 document.getElementById('helpOpenB').onclick=()=>ov.classList.add('open');
+let initialDemoLoaded=false;
 document.getElementById('goB').onclick=()=>{
   ov.classList.remove('open');
   unlockIosAudio();
+  if(!initialDemoLoaded){
+    initialDemoLoaded=true;
+    const pBtn=document.getElementById('presetBeatB');
+    if(pBtn&&typeof pBtn.onclick==='function')pBtn.onclick();
+  }
   if(ensureAudio())slots.forEach(s=>getOrBakeBuffer(s,0.24,s.fade));
   syncSongDurationDisplay();
 };
