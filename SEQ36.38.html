@@ -214,17 +214,13 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
     </div>
 
     <div class="seqCol">
-      <div class="seqHeader">
-        <div style="display:flex;align-items:center;gap:5px">
+      <div class="seqHeader" style="justify-content:flex-start;gap:4px">
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
           <div class="bpmLed"><span>BPM</span><input id="bpmInp" class="bpmInp" type="number" min="40" max="240" step="0.5" value="126"></div>
           <button id="tapTempoB" class="tbtn">TAP</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:5px">
           <button id="playB" class="tbtn playOn">▶ PLAY</button>
           <button id="stopB" class="tbtn">■ STOP</button>
           <button id="recB" class="tbtn">● REC</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
           <label style="font-size:10.5px;color:#d6d3d1">Takte:</label>
           <select id="barsSel"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option></select>
           <label style="font-size:10.5px;color:#d6d3d1">Dauer:</label>
