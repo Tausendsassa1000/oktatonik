@@ -154,6 +154,9 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
   <div class="topBar">
     <a href="https://ka-2.art" class="tbtn" style="text-decoration:none">⌂ KA-2 Übersicht</a>
     <span class="brandTitle">✦ OKTATONIK S-36</span>
+    <button id="midiConnB" class="tbtn" title="USB-MIDI Keyboard (z.B. Samson Carbon 61) verbinden">🎹 MIDI</button>
+    <select id="midiChSel" title="MIDI-Kanal wählen" style="padding:3px 5px;font-size:11.5px;border-radius:7px"><option value="all" selected>MIDI: Alle</option><option value="0">K1</option><option value="1">K2</option><option value="2">K3</option><option value="3">K4</option><option value="4">K5</option><option value="5">K6</option><option value="6">K7</option><option value="7">K8</option><option value="8">K9</option><option value="9">K10</option><option value="10">K11</option><option value="11">K12</option><option value="12">K13</option><option value="13">K14</option><option value="14">K15</option><option value="15">K16</option></select>
+    <select id="midiSoundSel" title="Klangmodus für Keyboard" style="padding:3px 5px;font-size:11.5px;border-radius:7px"><option value="poles" selected>Klang: 8 Pole</option><option value="track">Klang: Aktive Spur</option><option value="handpan">Klang: Handpan</option></select>
     <button id="handpanToggleB" class="tbtn on">◎ Handpan-Modus</button>
     <div id="hpBar">
       <button id="handSideB" class="tbtn">✋ Rechts: Tippen · Links: Drehen</button>
@@ -295,7 +298,7 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
     <h2 style="margin:0;color:#38bdf8;font-size:17px">Protagonistar Oktatonik S-36</h2>
     <p style="margin:0;font-size:12.5px;line-height:1.45;color:#fde047"><b>Schnellstart:</b> Starte direkt mit dem vorgeladenen Demo (<b>▶ PLAY</b>) oder leere die Spuren (<b>↺ Alle leeren</b>) für ein eigenes Projekt.</p>
     <p style="margin:0;font-size:12.5px;line-height:1.45"><b>Oktatonik-Aufbau (36 Spuren):</b> Je 4 Spuren gehören zu einem der 8 Pole: <b>Level 1</b> (reiner Ton) · <b>Level 2</b> (tief, höhenreduziert) · <b>Level 3</b> (knackig mit Hall) · <b>Level 4</b> (hell, weich eingeblendet). Spuren 33–36 sind freie Solo-Spuren.</p>
-    <p style="margin:0;font-size:12.5px;line-height:1.45"><b>Spur-Schutz (🔒):</b> Sperrt fertige Sounds &amp; Steps vor versehentlicher Änderung. <b>Leertaste</b> startet/stoppt den Song.</p>
+    <p style="margin:0;font-size:12.5px;line-height:1.45"><b>USB-MIDI Keyboard (🎹 MIDI):</b> Schließe ein USB-MIDI-Keyboard (z.B. Samson Carbon 61) in <b>Chrome, Edge oder Brave</b> an, um alle 61 Tasten chromatisch mit Anschlagdynamik, Modulationsrad &amp; Pitch-Bend zu spielen. <b>Spur-Schutz (🔒)</b> sperrt fertige Spuren; <b>Leertaste</b> startet/stoppt.</p>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <button id="techModeTogB" class="tbtn" style="font-size:11px;opacity:.85">⚙ Techniker-Werkzeuge</button>
       <button id="goB" class="tbtn on" style="padding:9px 14px;font-size:13px">▶ Oktatonik S-36 starten</button>
@@ -1455,9 +1458,131 @@ window.addEventListener('keyup',e=>{
   }
 });
 
+const chromToPole=Array.of(
+  {sp:1,cent:0},{sp:1,cent:100},{sp:3,cent:0},{sp:4,cent:0},
+  {sp:4,cent:100},{sp:2,cent:0},{sp:8,cent:0},{sp:8,cent:100},
+  {sp:6,cent:0},{sp:5,cent:0},{sp:5,cent:100},{sp:7,cent:0}
+);
+const midiVoices=new Map();
+let midiModWheel=0,midiPitchWheel=0,midiReady=false;
+function startMidiNote(noteNum,vel){
+  if(!ensureAudio())return;
+  stopMidiNote(noteNum);
+  const sndMode=(document.getElementById('midiSoundSel')||{}).value||'poles';
+  const curS=slots.at(curSlotIdx);
+  const pc=((noteNum%12)+12)%12,mapObj=chromToPole.at(pc);
+  const sp=(sndMode==='track'&&curS)?curS.sp:mapObj.sp;
+  const pTrim=poleGainTrim.at(sp)||1,nt=octNotes.at(sp);
+  const freq=440*Math.pow(2,(noteNum-69)/12)*Math.pow(2,(midiPitchWheel*2)/12);
+  const gainAmt=Math.max(0.03,(vel/127)*0.30*pTrim);
+  const t0=ac.currentTime+0.008;
+  const b=(sndMode==='track'&&curS&&curS.bary)?curS.bary:{u:1,v:0,w:0};
+  const flt=ac.createBiquadFilter();flt.type='lowpass';
+  const baseCut=(sndMode==='track'&&curS)?(240+Math.pow((curS.flt||75)/100,2)*6800):(sndMode==='handpan'?1900:(1400+(vel/127)*2400));
+  flt.frequency.setValueAtTime(Math.min(12000,baseCut+midiModWheel*2200),t0);
+  flt.Q.value=sndMode==='handpan'?2.6:2.0;
+  const env=ac.createGain();env.gain.setValueAtTime(0.0001,t0);
+  env.gain.linearRampToValueAtTime(gainAmt,t0+(sndMode==='handpan'?0.025:0.015));
+  flt.connect(env);env.connect(masterOut||ac.destination);
+  if(delayNode){
+    const sg=ac.createGain();
+    sg.gain.value=(sndMode==='track'&&curS)?(((curS.fx||0)/100)*0.45):(sndMode==='handpan'?0.34:0.24);
+    env.connect(sg);sg.connect(delayNode);
+  }
+  const osc1=ac.createOscillator();
+  osc1.type=sndMode==='handpan'?'sine':((sndMode==='track'&&curS&&curS.pureWave)?curS.pureWave:nt.w);
+  osc1.frequency.setValueAtTime(freq,t0);osc1.connect(flt);osc1.start(t0);
+  const osc2=ac.createOscillator(),g2=ac.createGain();
+  osc2.type='triangle';osc2.frequency.setValueAtTime(sndMode==='handpan'?(freq*2.0):(freq*1.007),t0);
+  const baseChor=sndMode==='handpan'?0.18:(b.v*0.42);
+  g2.gain.value=0.001+baseChor+midiModWheel*0.35;osc2.connect(g2);g2.connect(flt);osc2.start(t0);
+  const mod=ac.createOscillator(),mg=ac.createGain();mod.frequency.setValueAtTime(freq*2.0,t0);
+  const baseFm=b.w*280;
+  mg.gain.value=baseFm+midiModWheel*240;mod.connect(mg);mg.connect(osc1.frequency);mod.start(t0);
+  let subOsc=null;
+  if(sndMode==='track'&&curSound&&curSound.expertCmy){
+    const subG=ac.createGain();
+    subOsc=ac.createOscillator();subOsc.type='sine';
+    subOsc.frequency.setValueAtTime(freq*(1+(curSound.expertCmy.m/100)),t0);
+    subG.gain.setValueAtTime((0.05+(curSound.expertCmy.c/100)*0.12)*(vel/127),t0);
+    subOsc.connect(subG);subG.connect(flt);subOsc.start(t0);
+  }
+  midiVoices.set(noteNum,{noteNum,sp,freq,flt,env,osc1,osc2,g2,mod,mg,subOsc,baseChor,baseFm,baseCut});
+  const hit=(sndMode==='track'&&curSound)?hullTris.at(selTriId):hullTris.find(t=>t.sp===sp&&t.fl===18);
+  if(hit&&sndMode!=='track'){selTriId=hit.id;starDirty=true;}
+  if(recArmed){
+    const targetIdx=curSlotIdx;
+    const baseOct=Math.floor(noteNum/12)-5;
+    const recCent=(sndMode==='track'&&curS)?((noteNum-60)*100-(curS.sp-1)*100):mapObj.cent;
+    const activeCmy=(sndMode==='track'&&curSound&&curSound.cmy)?curSound.cmy:(hit?hit.cmy:slots.at(targetIdx).cmy);
+    const sndObj=Object.assign({},slots.at(targetIdx),{
+      sp,fl:18,oct:Math.max(-2,Math.min(2,baseOct)),
+      microCent:recCent,cmy:activeCmy,expertCmy:(sndMode==='track'&&curSound)?curSound.expertCmy:null,
+      vol:Math.max(40,Math.round((vel/127)*100))
+    });
+    startRecHold('midi_'+noteNum,targetIdx,sndObj,true);
+  }
+}
+function stopMidiNote(noteNum){
+  stopRecHold('midi_'+noteNum);
+  const v=midiVoices.get(noteNum);if(!v||!ac)return;
+  const t=ac.currentTime+0.008;
+  v.env.gain.cancelScheduledValues(t);v.env.gain.setValueAtTime(Math.max(0.001,v.env.gain.value),t);
+  v.env.gain.linearRampToValueAtTime(0.0001,t+0.16);
+  setTimeout(()=>{try{v.osc1.stop();v.osc2.stop();v.mod.stop();if(v.subOsc)v.subOsc.stop();}catch(err){}},190);
+  midiVoices.delete(noteNum);
+}
+function applyMidiControls(){
+  if(!ac)return;
+  const t=ac.currentTime;
+  midiVoices.forEach(v=>{
+    const fBend=v.freq*Math.pow(2,(midiPitchWheel*2)/12);
+    v.osc1.frequency.setTargetAtTime(fBend,t,0.02);
+    v.osc2.frequency.setTargetAtTime(fBend*1.007,t,0.02);
+    v.g2.gain.setTargetAtTime(0.001+(v.baseChor||0)+midiModWheel*0.38,t,0.03);
+    v.mg.gain.setTargetAtTime((v.baseFm||0)+midiModWheel*260,t,0.03);
+    v.flt.frequency.setTargetAtTime((v.baseCut||1600)+midiModWheel*2800,t,0.03);
+  });
+}
+function onMidiMessage(ev){
+  const d=ev.data;if(!d||d.length<2)return;
+  const chSel=(document.getElementById('midiChSel')||{}).value||'all';
+  const ch=d.at(0)&0x0F;
+  if(chSel!=='all'&&String(ch)!==chSel)return;
+  const cmd=d.at(0)&0xF0,d1=d.at(1),d2=d.length>2?d.at(2):0;
+  if(cmd===0x90&&d2>0)startMidiNote(d1,d2);
+  else if(cmd===0x80||(cmd===0x90&&d2===0))stopMidiNote(d1);
+  else if(cmd===0xB0&&d1===1){midiModWheel=d2/127;applyMidiControls();}
+  else if(cmd===0xE0){midiPitchWheel=(((d2<<7)|d1)-8192)/8192;applyMidiControls();}
+}
+async function initWebMidi(isManual){
+  const btn=document.getElementById('midiConnB');
+  if(!navigator.requestMIDIAccess){
+    if(isManual)alert('Web MIDI wird in diesem Browser nicht unterstützt. Bitte Google Chrome, Edge oder Brave verwenden (auf iPad z.B. Web MIDI Browser).');
+    return;
+  }
+  try{
+    const access=await navigator.requestMIDIAccess();
+    let count=0;
+    access.inputs.forEach(inp=>{inp.onmidimessage=onMidiMessage;count++;});
+    access.onstatechange=()=>{
+      let c=0;
+      access.inputs.forEach(inp=>{inp.onmidimessage=onMidiMessage;c++;});
+      if(btn){btn.classList.toggle('on',c>0);btn.textContent=c>0?('🎹 MIDI ('+c+')'):'🎹 MIDI';}
+    };
+    midiReady=count>0;
+    if(btn){btn.classList.toggle('on',midiReady);btn.textContent=midiReady?('🎹 MIDI ('+count+')'):'🎹 MIDI';}
+    if(isManual&&!midiReady)alert('Kein USB-MIDI-Keyboard erkannt. Bitte Samson Carbon 61 per USB anstecken und erneut klicken.');
+  }catch(err){
+    if(isManual)alert('MIDI-Zugriff wurde vom Browser blockiert.');
+  }
+}
+const midiBtn=document.getElementById('midiConnB');
+if(midiBtn)midiBtn.onclick=()=>{unlockIosAudio();initWebMidi(true);};
+initWebMidi(false);
+
 loadSlotToEditor(0);
 requestAnimationFrame(drawStar);
 </script>
 </body>
 </html>
-
