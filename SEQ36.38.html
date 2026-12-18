@@ -312,11 +312,8 @@ select{background:#0f172a;color:#f8fafc;border:1px solid #64748b;border-radius:6
       <button id="midiLibCloseB" class="tbtn">✕ Schliessen</button>
     </div>
     <p style="margin:0;font-size:11.5px;color:#cbd5e1;line-height:1.4">Hier lädst du bekannte Melodien oder eigene <b>.mid</b>-Dateien (z.B. aus <a href="https://bitmidi.com" target="_blank" rel="noopener" style="color:#38bdf8">BitMidi</a> oder <a href="https://www.mutopiaproject.org" target="_blank" rel="noopener" style="color:#38bdf8">Mutopia</a>) in echter chromatischer 12-Ton-Stimmung auf <b>Spur 37</b> unterhalb der 36 Oktatonik-Spuren.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-      <button class="tbtn" data-mtrack="ode">♪ Beethoven · Ode an die Freude</button>
-      <button class="tbtn" data-mtrack="bach">♪ J.S. Bach · Präludium C-Dur</button>
-      <button class="tbtn" data-mtrack="satie">♪ Erik Satie · Gymnopédie Nr. 1</button>
-      <button class="tbtn" data-mtrack="mozart">♪ W.A. Mozart · Kleine Nachtmusik</button>
+    <div style="display:grid;grid-template-columns:1fr;gap:6px">
+      <button class="tbtn" data-mtrack="bach">♪ J.S. Bach · Präludium C-Dur (16 Takte)</button>
     </div>
     <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:6px">
       <b style="font-size:11.5px;color:#38bdf8">📂 Eigene Standard-MIDI-Datei (.mid) aus Archiv laden:</b>
@@ -1397,12 +1394,6 @@ document.getElementById('assignSlotB').onclick=e=>{
   if(autoAssignStar)saveEditorToSlot(curSlotIdx);
 };
 const builtin12Tracks={
-  ode:{title:'Ode an die Freude (16T)',bpm:116,div:8,bars:16,seq:[
-    [64,0,2],[64,2,2],[65,4,2],[67,6,2],[67,8,2],[65,10,2],[64,12,2],[62,14,2],[60,16,2],[60,18,2],[62,20,2],[64,22,2],[64,24,3],[62,27,1],[62,28,4],
-    [64,32,2],[64,34,2],[65,36,2],[67,38,2],[67,40,2],[65,42,2],[64,44,2],[62,46,2],[60,48,2],[60,50,2],[62,52,2],[64,54,2],[62,56,3],[60,59,1],[60,60,4],
-    [62,64,2],[62,66,2],[64,68,2],[60,70,2],[62,72,2],[64,74,1],[65,75,1],[64,76,2],[60,78,2],[62,80,2],[64,82,1],[65,83,1],[64,84,2],[62,86,2],[60,88,2],[62,90,2],[55,92,4],
-    [64,96,2],[64,98,2],[65,100,2],[67,102,2],[67,104,2],[65,106,2],[64,108,2],[62,110,2],[60,112,2],[60,114,2],[62,116,2],[64,118,2],[62,120,3],[60,123,1],[60,124,4]
-  ]},
   bach:{title:'Bach · Präludium C (16T)',bpm:96,div:16,bars:16,seq:(()=>{
     const barsNotes=[
       [60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,79],[60,64,67,72,76],
@@ -1417,23 +1408,7 @@ const builtin12Tracks={
       pat.forEach((n,i)=>out.push([n,base+i,1]));
     });
     return out;
-  })()},
-  satie:{title:'Satie · Gymnopédie 1 (16T)',bpm:84,div:8,bars:16,seq:[
-    [55,0,4],[66,2,2],[69,4,2],[67,6,2],[66,8,2],[61,10,2],[59,12,2],[61,14,2],[62,16,6],[50,24,6],
-    [55,32,4],[66,34,2],[69,36,2],[67,38,2],[66,40,2],[61,42,2],[59,44,2],[61,46,2],[62,48,8],[50,56,8],
-    [61,64,4],[62,68,4],[64,72,4],[66,76,4],[67,80,4],[66,84,4],[61,88,4],[62,92,4],
-    [64,96,4],[62,100,4],[61,104,4],[59,108,4],[61,112,4],[62,116,4],[66,120,8]
-  ]},
-  mozart:{title:'Kleine Nachtmusik (16T)',bpm:132,div:8,bars:16,seq:[
-    [67,0,3],[62,3,1],[67,4,3],[62,7,1],[67,8,1],[62,9,1],[67,10,1],[71,11,1],[74,12,4],
-    [72,16,3],[69,19,1],[72,20,3],[69,23,1],[72,24,1],[69,25,1],[66,26,1],[69,27,1],[62,28,4],
-    [67,32,2],[67,34,2],[71,36,2],[69,38,2],[67,40,2],[67,42,2],[66,44,2],[64,46,2],
-    [66,48,2],[67,50,2],[69,52,2],[71,54,2],[72,56,2],[71,58,2],[69,60,4],
-    [74,64,3],[71,67,1],[74,68,3],[71,71,1],[74,72,1],[71,73,1],[67,74,1],[71,75,1],[74,76,4],
-    [72,80,3],[69,83,1],[72,84,3],[69,87,1],[72,88,1],[69,89,1],[66,90,1],[69,91,1],[62,92,4],
-    [67,96,2],[71,98,2],[74,100,2],[79,102,2],[78,104,2],[76,106,2],[74,108,2],[72,110,2],
-    [71,112,2],[69,114,2],[67,116,2],[66,118,2],[67,120,4],[67,124,4]
-  ]}
+  })()}
 };
 function loadBuiltin12Track(key){
   const t=builtin12Tracks[key];if(!t)return;
