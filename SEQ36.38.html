@@ -757,7 +757,7 @@ function startRecHold(holdKey,targetIdx,sndObj,isHp){
   setStepVal(s,st,1);
   s.stepMod.splice(st,1,modData);
   updateTrackRowCells(s);
-  if(holdKey)activeRecHolds.set(holdKey,{slotIdx:targetIdx,startSt:st,lastSt:st,sp:sndObj.sp,fl:sndObj.fl,cmy:sndObj.cmy,bary:modData.bary,flt:modData.flt,isHp:!!isHp});
+  if(holdKey)activeRecHolds.set(holdKey,{slotIdx:targetIdx,startSt:st,lastSt:st,sp:sndObj.sp,fl:sndObj.fl,oct:sndObj.oct,microCent:sndObj.microCent||0,cmy:sndObj.cmy,bary:modData.bary,flt:modData.flt,isHp:!!isHp});
 }
 function stopRecHold(holdKey){
   if(holdKey)activeRecHolds.delete(holdKey);
@@ -1033,12 +1033,12 @@ function renderSeq(){
   });
 
   const mRow=document.createElement('div');
-  mRow.className='seqRow midi12Row';
+  mRow.className='seqRow midi12Row'+(curSlotIdx===36?' selRow':'');
   const mHead=document.createElement('div');mHead.className='tHead';
   const mNum=document.createElement('span');mNum.className='tNum';mNum.style.color='#fbbf24';mNum.textContent='37';
   const mSw=document.createElement('div');mSw.className='tSwatch';mSw.style.background='linear-gradient(90deg,#b45309,#d97706)';
-  mSw.innerHTML='<span>'+midi12Track.title+'</span><span>12-TON</span>';
-  mSw.onclick=()=>{if(midiLibModal)midiLibModal.style.display='flex';};
+  mSw.innerHTML='<span>'+midi12Track.title+'</span><span>📂 Tracks</span>';
+  mSw.onclick=()=>{curSlotIdx=36;document.getElementById('midiSoundSel').value='12ton';renderSeq();if(midiLibModal){midiLibModal.style.display='flex';midiLibModal.classList.add('open');}};
   const mmB=document.createElement('button');mmB.className='miniB'+(midi12Track.mute?' mOn':'');mmB.textContent='M';
   mmB.onclick=()=>{midi12Track.mute=!midi12Track.mute;mmB.classList.toggle('mOn',midi12Track.mute);};
   const msB=document.createElement('button');msB.className='miniB'+(midi12Track.solo?' sOn':'');msB.textContent='S';
@@ -1055,6 +1055,7 @@ function renderSeq(){
       if(val===1)cell.textContent=midiNumToName(midi12Track.notes.at(st)||60);
     }
     cell.onclick=()=>{
+      curSlotIdx=36;document.getElementById('midiSoundSel').value='12ton';
       if(midi12Track.steps.at(st)>0){midi12Track.steps.splice(st,1,0);}
       else{midi12Track.steps.splice(st,1,1);playChromatic12Note(midi12Track.notes.at(st)||60,0,0.28,0.9);}
       renderSeq();
@@ -1163,7 +1164,7 @@ function schedulerLoop(){
           const s=slots.at(h.slotIdx);
           if(s&&!s.locked){
             setStepVal(s,curStep,2);
-            s.stepMod.splice(curStep,1,{bary:h.bary,sp:h.sp||s.sp,fl:h.fl||s.fl,cmy:h.cmy||s.cmy,oct:s.oct,vol:Math.max(88,s.vol),fx:h.isHp?72:Math.max(45,s.fx),flt:h.flt,isHandpan:h.isHp});
+            s.stepMod.splice(curStep,1,{bary:h.bary,sp:h.sp||s.sp,fl:h.fl||s.fl,cmy:h.cmy||s.cmy,oct:h.oct!==undefined?h.oct:s.oct,microCent:h.microCent||0,vol:Math.max(88,s.vol),fx:h.isHp?72:Math.max(45,s.fx),flt:h.flt,isHandpan:h.isHp});
             updateTrackRowCells(s);
           }
           h.lastSt=curStep;
@@ -1439,11 +1440,24 @@ function parseSmfToTrack37(buf,fileName){
   applyBarCount(neededBars);
   renderSeq();
 }
-document.getElementById('midiLibOpenB').onclick=()=>{if(midiLibModal)midiLibModal.classList.add('open');};
-document.getElementById('midiLibCloseB').onclick=()=>{if(midiLibModal)midiLibModal.classList.remove('open');};
+function openMidi12Modal(){
+  const m=document.getElementById('midiLibModal');
+  if(!m)return;
+  m.style.zIndex='9999999';
+  m.style.display='flex';
+  m.classList.add('open');
+}
+function closeMidi12Modal(){
+  const m=document.getElementById('midiLibModal');
+  if(!m)return;
+  m.style.display='none';
+  m.classList.remove('open');
+}
+document.getElementById('midiLibOpenB').onclick=openMidi12Modal;
+document.getElementById('midiLibCloseB').onclick=closeMidi12Modal;
 document.querySelectorAll('[data-mtrack]').forEach(b=>{b.onclick=()=>loadBuiltin12Track(b.dataset.mtrack);});
 document.getElementById('clearMidi12B').onclick=()=>{midi12Track.steps.fill(0);renderSeq();};
-document.getElementById('playMidi12NowB').onclick=()=>{if(midiLibModal)midiLibModal.classList.remove('open');jumpToStep(0);togglePlay(true);};
+document.getElementById('playMidi12NowB').onclick=()=>{closeMidi12Modal();jumpToStep(0);togglePlay(true);};
 document.getElementById('midiFileInp').onchange=e=>{
   const f=e.target.files&&e.target.files.item(0);if(!f)return;
   const r=new FileReader();
