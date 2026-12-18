@@ -69,7 +69,7 @@ html,body{margin:0!important;padding:0!important;background:#1e293b!important;fo
   #gameRoot.handpan-mode .starCol{display:flex!important;padding:0!important;border:none!important}
   #gameRoot.handpan-mode .cvWrap{border-radius:6px!important}
 }
-body.hs-fs > *:not(#gameRoot):not(#ov):not(#innerModal){display:none!important}
+body.hs-fs > *:not(#gameRoot):not(#ov):not(#innerModal):not(#midiLibModal){display:none!important}
 #gameRoot{position:fixed;inset:8px;z-index:999990;background:#1e293b;border:2px solid #8b6b4a;border-radius:16px;padding:9px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;overflow:hidden;-webkit-touch-callout:none}
 .topBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:6px 9px}
 .brandTitle{font-weight:800;font-size:13.5px;letter-spacing:.5px;color:#38bdf8;display:flex;align-items:center;gap:6px}
@@ -1161,11 +1161,17 @@ function schedulerLoop(){
     if(recArmed&&activeRecHolds.size>0){
       activeRecHolds.forEach(h=>{
         if(h.lastSt!==curStep){
-          const s=slots.at(h.slotIdx);
-          if(s&&!s.locked){
-            setStepVal(s,curStep,2);
-            s.stepMod.splice(curStep,1,{bary:h.bary,sp:h.sp||s.sp,fl:h.fl||s.fl,cmy:h.cmy||s.cmy,oct:h.oct!==undefined?h.oct:s.oct,microCent:h.microCent||0,vol:Math.max(88,s.vol),fx:h.isHp?72:Math.max(45,s.fx),flt:h.flt,isHandpan:h.isHp});
-            updateTrackRowCells(s);
+          if(h.slotIdx===36){
+            midi12Track.steps.splice(curStep,1,2);
+            midi12Track.notes.splice(curStep,1,h.midiNote||60);
+            renderSeq();
+          }else{
+            const s=slots.at(h.slotIdx);
+            if(s&&!s.locked){
+              setStepVal(s,curStep,2);
+              s.stepMod.splice(curStep,1,{bary:h.bary,sp:h.sp||s.sp,fl:h.fl||s.fl,cmy:h.cmy||s.cmy,oct:h.oct!==undefined?h.oct:s.oct,microCent:h.microCent||0,vol:Math.max(88,s.vol),fx:h.isHp?72:Math.max(45,s.fx),flt:h.flt,isHandpan:h.isHp});
+              updateTrackRowCells(s);
+            }
           }
           h.lastSt=curStep;
         }
@@ -1645,7 +1651,7 @@ const chromToPole=Array.of(
   {sp:6,cent:0},{sp:5,cent:0},{sp:5,cent:100},{sp:7,cent:0}
 );
 const midiVoices=new Map();
-let midiModWheel=0,midiPitchWheel=0,midiReady=false;
+let midiModWheel=0,midiPitchWheel=0,midiReady=false,midiAccessObj=null;
 function startMidiNote(noteNum,vel,ch){
   if(!ensureAudio())return;
   const vKey=(ch||0)+'_'+noteNum;
@@ -1690,8 +1696,17 @@ function startMidiNote(noteNum,vel,ch){
   if(hit&&sndMode!=='track'){selTriId=hit.id;starDirty=true;}
   if(recArmed){
     if(sndMode==='12ton'||curSlotIdx===36){
+      if(recWaitingFirst){
+        recWaitingFirst=false;
+        const startAt=(markerStep>=0&&markerStep<stepCount)?markerStep:0;
+        if(!isPlaying)togglePlay(true);
+        curStep=startAt;totalStepTicks=startAt;
+        setRecArmedState(true);recWaitingFirst=false;
+      }
       const st=curStep>=0?curStep:((markerStep>=0&&markerStep<stepCount)?markerStep:0);
-      midi12Track.steps.splice(st,1,1);midi12Track.notes.splice(st,1,noteNum);renderSeq();
+      midi12Track.steps.splice(st,1,1);midi12Track.notes.splice(st,1,noteNum);
+      activeRecHolds.set('midi_'+(ch||0)+'_'+noteNum,{slotIdx:36,startSt:st,lastSt:st,midiNote:noteNum});
+      renderSeq();
     }else{
       const targetIdx=(sndMode==='channels'&&chSlot)?chSlot.idx:curSlotIdx;
       const targetSlot=slots.at(targetIdx);
@@ -1743,30 +1758,36 @@ function onMidiMessage(ev){
   else if(cmd===0xB0&&d1===1){midiModWheel=d2/127;applyMidiControls();}
   else if(cmd===0xE0){midiPitchWheel=(((d2<<7)|d1)-8192)/8192;applyMidiControls();}
 }
-async function initWebMidi(isManual){
+function bindMidiInputs(access){
+  let c=0;
+  access.inputs.forEach(inp=>{inp.onmidimessage=onMidiMessage;c++;});
+  midiReady=c>0;
   const btn=document.getElementById('midiConnB');
+  if(btn){btn.classList.toggle('on',midiReady);btn.textContent=midiReady?('🎹 MIDI ('+c+')'):'🎹 MIDI';}
+  return c;
+}
+async function initWebMidi(isManual){
   if(!navigator.requestMIDIAccess){
-    if(isManual)alert('Web MIDI wird in diesem Browser nicht unterstützt. Bitte Google Chrome, Edge oder Brave verwenden (auf iPad z.B. Web MIDI Browser).');
+    if(isManual)alert('Web MIDI wird in diesem Browser nicht unterstützt. Bitte Google Chrome, Edge oder Brave verwenden.');
     return;
   }
   try{
-    const access=await navigator.requestMIDIAccess();
-    let count=0;
-    access.inputs.forEach(inp=>{inp.onmidimessage=onMidiMessage;count++;});
-    access.onstatechange=()=>{
-      let c=0;
-      access.inputs.forEach(inp=>{inp.onmidimessage=onMidiMessage;c++;});
-      if(btn){btn.classList.toggle('on',c>0);btn.textContent=c>0?('🎹 MIDI ('+c+')'):'🎹 MIDI';}
-    };
-    midiReady=count>0;
-    if(btn){btn.classList.toggle('on',midiReady);btn.textContent=midiReady?('🎹 MIDI ('+count+')'):'🎹 MIDI';}
-    if(isManual&&!midiReady)alert('Kein USB-MIDI-Keyboard erkannt. Bitte Samson Carbon 61 per USB anstecken und erneut klicken.');
+    if(!midiAccessObj){
+      midiAccessObj=await navigator.requestMIDIAccess({sysex:false});
+      midiAccessObj.onstatechange=()=>bindMidiInputs(midiAccessObj);
+    }
+    const count=bindMidiInputs(midiAccessObj);
+    if(isManual&&count===0)alert('Kein USB-MIDI-Keyboard erkannt. Bitte Keyboard per USB anstecken und erneut klicken.');
   }catch(err){
     if(isManual)alert('MIDI-Zugriff wurde vom Browser blockiert.');
   }
 }
 const midiBtn=document.getElementById('midiConnB');
-if(midiBtn)midiBtn.onclick=()=>{unlockIosAudio();initWebMidi(true);};
+if(midiBtn)midiBtn.onclick=()=>{
+  Array.from(midiVoices.keys()).forEach(k=>{const p=k.split('_');stopMidiNote(Number(p[1]),Number(p[0]));});
+  activeRecHolds.clear();
+  initWebMidi(true);
+};
 initWebMidi(false);
 
 loadSlotToEditor(0);
